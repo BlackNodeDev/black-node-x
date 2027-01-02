@@ -9,11 +9,9 @@ rep('<script src="https://user.uploads.dev/file/0d76e2ee9b49afdcc98cf86bb7cbfe0b
 rep('<script src="https://user.uploads.dev/file/d3b8d3655f3e0a4c10b56e4fa3ee3316.js"></script>', '<script src="bundles/js-bridge.js"></script>')
 rep('<span class="sub">Web Editor</span>', '<span class="sub">Editor</span>')
 rep('<p class="eyebrow">Embedded Web Editor</p>', '<p class="eyebrow">Our own editor</p>')
-rep('function updateLinks() { var h = urlFor(currentVersion()); openLink.href = h; openLinkHome.href = h; }',
-    'function updateLinks() { var h = "https://editor.godotengine.org/releases/" + currentVersion() + "/"; openLink.href = h; openLinkHome.href = h; }')
-rep('(the engine is fetched from editor.godotengine.org)', '(the engine is served from this site)')
-rep("escapeHtml(urlFor(currentVersion()))", 'escapeHtml("https://editor.godotengine.org/releases/" + currentVersion() + "/")')
-src = src.replace("~92&nbsp;MB", "~92&nbsp;MB")
+# Engine: latest rebranded source-built editor, served from black-node-x-v2
+# Pages (CORS *). The 91 MB wasm cannot be pushed via the GitHub connector
+# (16 MiB UTF-8 snapshot limit, no binaries), so it is not copied into this repo.
 head = '''<!doctype html>
 <html lang="en">
 <head>
@@ -21,7 +19,7 @@ head = '''<!doctype html>
 <title>Black Node X</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Black Node X: Josh's own version of Godot, editor running in the browser. Built on Godot 4.7.2 (MIT).">
+<meta name="description" content="Black Node X: our own game editor, running in the browser.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script src="coi-serviceworker.js"></script>
 <script>
@@ -30,7 +28,7 @@ head = '''<!doctype html>
   function list(items) { return { selectAll: items.map(function (s) { return { evaluateItem: s }; }),
     get selectOne() { return { evaluateItem: items[Math.floor(Math.random() * items.length)] }; } }; }
   window.root = {
-    editorOrigin: new URL("engine/", location.href).href,
+    editorOrigin: "https://blacknodedev.github.io/black-node-x-v2/engine/",
     engineFiles: list(["godot.editor.js","godot.editor.audio.worklet.js","godot.editor.audio.position.worklet.js","godot.editor.wasm"]),
     defaultVersion: "4.7.2.stable",
     versions: list(["4.7.2.stable@4.7.2 (stable)"]),
@@ -41,7 +39,6 @@ head = '''<!doctype html>
       "Signals are the built-in event system - connect them in the editor's Node tab.",
       "Press F5 in the editor to play your project; F6 plays the current scene.",
       "You can preload an existing project as a ZIP on the editor's start screen.",
-      "GDScript reaches page JavaScript with JavaScriptBridge.eval(\\"1+1\\") - window.GodotJs helpers are ready to call."
     ])
   };
 })();

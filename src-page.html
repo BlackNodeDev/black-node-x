@@ -153,18 +153,17 @@
   .statusbar .right{ margin-left:auto; display:flex; gap:12px; flex-wrap:wrap; }
   html,body{ overscroll-behavior:none; }
   .app{ padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
-  .menuBtn{ display:none; }
   #kbHack{ position:fixed; bottom:2px; left:2px; width:4px; height:4px; opacity:.01; border:0; padding:0; font-size:16px; }
   @media (max-width:720px){
     body{ font-size:14px; }
     .topbar{ gap:6px; padding:8px 10px; padding-top:calc(8px + env(safe-area-inset-top,0px)); }
     .brand .sub{ display:none; }
-    .menuBtn{ display:inline-flex; }
-    .ctl{ display:none; width:100%; flex-basis:100%; gap:8px; }
-    body.navOpen .ctl{ display:flex; }
-    .ctl .btn,.ctl select{ min-height:40px; }
-    .ctl .field{ width:100%; }
-    .ctl select{ flex:1; }
+    .topbar{ flex-wrap:nowrap; }
+    .brandText{ font-size:15px; }
+    .ctl{ display:flex; flex-wrap:nowrap; gap:6px; }
+    .ctl .field{ display:none; }
+    .ctl #openLink{ display:none; }
+    .ctl .btn{ min-height:40px; padding:6px 8px; font-size:12.5px; white-space:nowrap; }
     .btn,.tabBtn{ min-height:40px; }
     .homeInner{ padding:22px 14px 48px; }
     .cta .btn{ flex:1 1 auto; justify-content:center; }
@@ -185,7 +184,6 @@
       <span class="brandText">Black Node <span class="brandX">X</span></span>
       <span class="sub">Web Editor</span>
     </button>
-    <button id="menuBtn" class="btn menuBtn" aria-label="Menu" aria-expanded="false">&#9776;</button>
     <div class="spacer"></div>
     <div class="ctl" id="topCtl">
       <label class="field">Version
@@ -212,7 +210,7 @@
             <a id="openLinkHome" class="btn btnBig" target="_blank" rel="noopener"><span class="ico">&#8599;</span>Open in new tab</a>
           </div>
           <label class="autoRow"><input type="checkbox" id="autoChk">Start the editor automatically when this page loads</label>
-          <p class="fine">The very first run downloads the engine (<b>~92&nbsp;MB</b>) and caches it in this browser, so later loads start almost instantly. Projects you create are saved in this browser, tied to this page. Built on Godot 4.7.2 (MIT).</p>
+          <p class="fine">The very first run downloads the engine (<b>~91&nbsp;MB</b>) and caches it in this browser, so later loads start almost instantly. Projects you create are saved in this browser, tied to this page.</p>
         </div>
 
         <aside class="side">
@@ -224,7 +222,7 @@
           <div class="card">
             <h2>Good to know</h2>
             <ul class="bullets">
-              <li>Works on phones and tablets too &mdash; open the &#9776; menu for controls, use <b>Keys</b> for the on-screen keyboard, rotate to landscape for more room.</li>
+              <li>Works on phones and tablets too &mdash; use the controls up top and <b>Keys</b> for the on-screen keyboard, rotate to landscape for more room.</li>
               <li>The engine runs on shared-memory worker threads, so it needs a cross-origin-isolated page (this one is).</li>
               <li>Press <b>F5</b> in the editor to run your game &mdash; a <b>Game</b> tab appears next to <b>Editor</b>.</li>
               <li>Intended for learning and prototyping; export from the native editor for real projects.</li>
@@ -233,7 +231,6 @@
             <div class="tinyLinks">
               <button id="clearCacheBtn" class="unstyled">Clear cached engine files</button>
               <button id="clearDataBtn" class="unstyled">Delete saved projects</button>
-              <a href="https://docs.godotengine.org/en/stable/tutorials/editor/using_the_web_editor.html" target="_blank" rel="noopener">Editor docs</a>
             </div>
           </div>
         </aside>
@@ -266,11 +263,6 @@
     <span class="chip hideM" id="cacheText"></span>
     <span class="right">
       <span id="verText" class="chip"></span>
-      <span class="sep hideM">|</span>
-      <span class="chip hideM">Built on Godot 4.7.2 (MIT)</span>
-      <span class="sep">|</span>
-      <a href="https://godotengine.org" target="_blank" rel="noopener">godotengine.org</a>
-      <a href="https://editor.godotengine.org/releases/" target="_blank" rel="noopener">all builds</a>
     </span>
   </footer>
 </div>
@@ -464,7 +456,7 @@ window.GodotJs = {
   else versionSel.value = (root.defaultVersion && versions.some(function (v) { return v[0] === root.defaultVersion; }))
     ? root.defaultVersion : versions[0][0];
 
-  function updateLinks() { var h = urlFor(currentVersion()); openLink.href = h; openLinkHome.href = h; }
+  function updateLinks() { var h = location.href; openLink.href = h; openLinkHome.href = h; }
   function updateVersionText() { $("verText").textContent = "Black Node X \u00b7 " + labelFor(currentVersion()); }
 
   /* ===================== compatibility check ====================== */
@@ -480,7 +472,7 @@ window.GodotJs = {
       { label: "WebGL 2", ok: hasWebGL2(), hard: true, why: "renders the editor UI and your game" },
       { label: "Secure context", ok: window.isSecureContext !== false, hard: true, why: "the page must be served over HTTPS" },
       { label: "WebAssembly", ok: typeof WebAssembly === "object", hard: true, why: "the engine is compiled to WASM" },
-      { label: "Storage for the engine cache", ok: typeof caches !== "undefined", hard: false, why: "so the 92 MB engine is only downloaded once" },
+      { label: "Storage for the engine cache", ok: typeof caches !== "undefined", hard: false, why: "so the 91 MB engine is only downloaded once" },
       { label: (threads ? ("CPU threads (" + threads + ")") : "CPU threads"), ok: threads >= 4, hard: false, why: "4+ cores recommended for a smooth editor" }
     ];
     var list = $("checkList");
@@ -503,7 +495,7 @@ window.GodotJs = {
       verdict.textContent = MOBILE ? "Ready. On phones expect a slower editor \u2014 landscape + Wi-Fi works best." : "Ready, but your machine is on the light side \u2014 expect the editor to feel sluggish.";
     } else {
       verdict.className = "verdict ok";
-      verdict.textContent = MOBILE ? "All set. Tap Start when you're on Wi-Fi (first run downloads ~92 MB)." : "All set. The editor starts automatically.";
+      verdict.textContent = MOBILE ? "All set. Tap Start when you're on Wi-Fi (first run downloads ~91 MB)." : "All set. The editor starts automatically.";
     }
     var dot = $("strDot");
     dot.className = "dot " + (hardFail ? "bad" : (softWarn ? "warn" : "ok"));
@@ -539,8 +531,8 @@ window.GodotJs = {
     var msg = err && (err.message || err) || "Unknown error";
     ovNotice.innerHTML =
       '<p class="errTitle">' + escapeHtml(msg) + "</p>" +
-      "<p>Check your connection (the engine is fetched from editor.godotengine.org), then press <b>Restart</b>.</p>" +
-      '<p>You can always <a href="' + escapeHtml(urlFor(currentVersion())) + '" target="_blank" rel="noopener">open the editor in a new tab</a>.</p>';
+      "<p>Check your connection (the engine is served from this site), then press <b>Restart</b>.</p>" +
+      '<p>You can always <a href="' + escapeHtml(location.href) + '" target="_blank" rel="noopener">open the editor in a new tab</a>.</p>';
   }
 
   /* ======================== asset manager ======================== */
@@ -832,8 +824,8 @@ window.GodotJs = {
       persistentPaths: ["/home/web_user"],
       emscriptenPoolSize: pool.emscriptenPoolSize,
       godotPoolSize: pool.godotPoolSize,
-      onPrint: function () { console.log.apply(console, ["[godot-game]"].concat([].slice.call(arguments))); },
-      onPrintError: function () { console.error.apply(console, ["[godot-game]"].concat([].slice.call(arguments))); },
+      onPrint: function () { console.log.apply(console, ["[black-node-x-game]"].concat([].slice.call(arguments))); },
+      onPrintError: function () { console.error.apply(console, ["[black-node-x-game]"].concat([].slice.call(arguments))); },
       onExit: endGame
     };
   }
@@ -912,8 +904,8 @@ window.GodotJs = {
         }
       },
       onExecute: Execute,
-      onPrint: function () { console.log.apply(console, ["[godot]"].concat([].slice.call(arguments))); },
-      onPrintError: function () { console.error.apply(console, ["[godot]"].concat([].slice.call(arguments))); },
+      onPrint: function () { console.log.apply(console, ["[black-node-x]"].concat([].slice.call(arguments))); },
+      onPrintError: function () { console.error.apply(console, ["[black-node-x]"].concat([].slice.call(arguments))); },
       onExit: function () {
         replaceCanvas(editorCanvas);
         var cb = OnEditorExit;
@@ -1528,7 +1520,7 @@ window.GodotJs = {
 
       var wasmAsset = ensureAsset(WASM_FILE, function (got) {
         if (bootCancelled) return;
-        showOverlay("Downloading the engine", fmtMB(got) + " downloaded \u2014 about 92 MB in total, this only happens once.",
+        showOverlay("Downloading the engine", fmtMB(got) + " downloaded \u2014 about 91 MB in total, this only happens once.",
           { progress: true, indeterminate: true });
       });
       var jsAsset = ensureAsset(JS_FILE, null);
@@ -1715,24 +1707,12 @@ window.GodotJs = {
   });
 
   ensureViewportMeta();
-  var menuBtn = $("menuBtn"), kbBtn = $("kbBtn"), kbHack = $("kbHack");
-  if (MOBILE && window.innerWidth <= 720) document.body.classList.remove("navOpen");
-  if (menuBtn) menuBtn.addEventListener("click", function () {
-    var open = document.body.classList.toggle("navOpen");
-    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-  });
+  var kbBtn = $("kbBtn"), kbHack = $("kbHack");
   if (kbBtn) kbBtn.addEventListener("click", function () {
-    document.body.classList.add("navOpen");
-    if (menuBtn) menuBtn.setAttribute("aria-expanded", "true");
     try { kbHack.focus({ preventScroll: true }); } catch (e) { try { kbHack.focus(); } catch (e2) {} }
     try { if (kbHack) { kbHack.value = " "; kbHack.setSelectionRange(1, 1); } } catch (e) {}
     if (editorOpen && editorCanvas) { try { editorCanvas.focus({ preventScroll: true }); } catch (e) { try { editorCanvas.focus(); } catch (e2) {} } try { kbHack.focus(); } catch (e) {} }
   });
-  try {
-    var mq = window.matchMedia("(max-width:720px)");
-    var syncNav = function () { if (!mq.matches) document.body.classList.remove("navOpen"); };
-    if (mq.addEventListener) mq.addEventListener("change", syncNav);
-  } catch (e) {}
   document.addEventListener("visibilitychange", function () { if (!document.hidden) setTimeout(sizeAllCanvases, 120); });
 
   var supported = runChecks();
@@ -1751,7 +1731,7 @@ window.GodotJs = {
     autoChk.checked = false;
     try { localStorage.setItem(AUTO_KEY, "0"); } catch (e) {}
     var v = $("verdict");
-    if (v) { v.className = "verdict warn"; v.textContent = "Tap Start when you're on Wi-Fi \u2014 the first run downloads ~92 MB."; }
+    if (v) { v.className = "verdict warn"; v.textContent = "Tap Start when you're on Wi-Fi \u2014 the first run downloads ~91 MB."; }
   } else if (wantAuto) boot();
 })();
 </script>
